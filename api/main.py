@@ -6,7 +6,7 @@ import httpx
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from PIL import Image, ImageOps
 
-VLLM_URL = os.getenv("VLLM_URL", "http://host.docker.internal:8082/v1").rstrip("/")
+VLLM_URL = os.getenv("VLLM_URL", "http://llm:8000/v1").rstrip("/")
 MODEL = os.getenv("MODEL", "Qwen/Qwen3-VL-2B-Instruct")
 MAX_TOKENS = int(os.getenv("MAX_TOKENS", "4096"))
 MAX_SIDE = int(os.getenv("MAX_SIDE", "1600"))
