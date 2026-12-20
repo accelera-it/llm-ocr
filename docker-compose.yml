@@ -1,19 +1,6 @@
+# 1) ./llm/run-metal.sh   (vLLM, Mac GPU)
+# 2) docker compose up -d --build
 services:
-  llm:
-    build: ./llm
-    image: ocr-llm
-    shm_size: 1gb
-    mem_limit: 12g
-    memswap_limit: 12g
-    volumes:
-      - hf-cache:/root/.cache/huggingface
-    healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
-      interval: 10s
-      timeout: 10s
-      retries: 6
-      start_period: 30m
-
   api:
     build: ./api
     image: ocr-api
@@ -22,11 +9,8 @@ services:
     read_only: true
     tmpfs:
       - /tmp:size=128m
-    depends_on:
-      llm:
-        condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=8)"]
+      test: [ "CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=8)" ]
       interval: 10s
       timeout: 10s
       retries: 6
@@ -47,8 +31,8 @@ services:
 
   tests:
     image: ocr-api
-    profiles: ["test"]
-    command: ["python", "/tests/run.py"]
+    profiles: [ "test" ]
+    command: [ "python", "/tests/run.py" ]
     volumes:
       - ./tests:/tests
     depends_on:
@@ -58,6 +42,3 @@ services:
 networks:
   default:
     name: vllm_lan
-
-volumes:
-  hf-cache:

@@ -1,7 +1,6 @@
 """images/ dagi har rasmni API'ga yuboradi, javobni yoniga <nom>.txt qilib yozadi.
 
 Ishga tushirish: docker compose run --rm tests
-GPU bilan: docker compose -f docker-compose.gpu.yml run --rm tests
 expected/<nom>.txt bo'lsa, natija u bilan solishtiriladi, bo'lmasa faqat yoziladi.
 """
 import re
