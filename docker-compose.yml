@@ -23,7 +23,7 @@ services:
     tmpfs:
       - /tmp:size=128m
     environment:
-      VLLM_URL: ${VLLM_URL:-http://llm:8000/v1}
+      VLLM_URL: http://llm:8000/v1
     depends_on:
       llm:
         condition: service_healthy

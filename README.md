@@ -13,7 +13,7 @@ brauzer -> ui (Streamlit, :8081) -> api (FastAPI) -> llm (vLLM)
 | `llm/` | vLLM `Dockerfile` (CPU) |
 | `api/` | `POST /ocr`: rasm kiradi, matn chiqadi |
 | `ui/` | rasm yuklash sahifasi |
-| `tests/` | har til uchun rasm va to'g'ri matn |
+| `tests/` | har til uchun rasm (`data/`) va ularni API'ga yuboradigan skript |
 | `docs/` | `run-metal.sh` (vLLM Mac GPU'sida), o'rnatish eslatmalari |
 
 ## Ishga tushirish
@@ -73,9 +73,9 @@ API faqat `vllm_lan` tarmog'i ichida ochiq: `http://api:8000`. Tashqariga faqat 
 docker compose run --rm --no-deps tests
 ```
 
-`tests/images/` dagi har rasm API'ga yuboriladi, javob uning yoniga `<nom>.txt` bo'lib yoziladi. `tests/expected/<nom>.txt` bo'lsa, natija u bilan solishtiriladi (chegara 3% xato). O'z rasmingizni ham `tests/images/` ga qo'yishingiz mumkin.
+`tests/data/` dagi har rasm API'ga yuboriladi, javob uning yoniga `<nom>.txt` bo'lib yoziladi. O'z rasmingizni ham `tests/data/` ga qo'yishingiz mumkin.
 
-Hozirgi holat: 11 testdan 7 tasi o'tadi.
+To'g'ri matn bilan avval solishtirilgan natijalar (belgilar bo'yicha xato):
 
 | Yozuv | Xato |
 |---|---|
@@ -87,6 +87,6 @@ Hozirgi holat: 11 testdan 7 tasi o'tadi.
 
 ## Sozlamalar
 
-- `llm/Dockerfile`: model, kontekst (`MAX_MODEL_LEN`), KV cache, yadrolar. `VLLM_CPU_OMP_THREADS_BIND=0-9` M3 Max uchun, boshqa kompyuterda tez yadrolar soniga moslang.
+- `llm/Dockerfile`: model, kontekst (`--max-model-len`), KV cache, yadrolar (hammasi `ENTRYPOINT` ichida). `VLLM_CPU_OMP_THREADS_BIND=0-9` M3 Max uchun, boshqa kompyuterda tez yadrolar soniga moslang.
 - `api/main.py`: prompt, `MAX_TOKENS`, `MAX_SIDE`. Modelni almashtirsangiz, `MODEL` ni shu yerda ham o'zgartiring.
 - `ui/Dockerfile`: Streamlit.

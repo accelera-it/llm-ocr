@@ -12,8 +12,6 @@ MAX_TOKENS = int(os.getenv("MAX_TOKENS", "4096"))
 MAX_SIDE = int(os.getenv("MAX_SIDE", "1600"))
 MAX_BYTES = 20 * 1024 * 1024
 
-# Bu yerda tillarni sanab o'tmang: sinovda bu yangi o'zbek lotinida xatoni ~3% dan
-# 12-40% ga oshirdi (model harflarni boshqa yozuvga o'girib yuboradi).
 PROMPT = (
     "Extract all text from this image exactly as written, in its original "
     "language and reading order. Keep line breaks. Copy letters with marks such "
@@ -28,7 +26,6 @@ client = httpx.Client(base_url=VLLM_URL, timeout=httpx.Timeout(900, connect=5))
 def to_data_url(raw: bytes) -> str:
     try:
         image = ImageOps.exif_transpose(Image.open(io.BytesIO(raw)))
-        # Shaffof fon qora bo'lib qolmasligi uchun oq fonga qo'yamiz.
         rgba = image.convert("RGBA")
         image = Image.new("RGB", rgba.size, "white")
         image.paste(rgba, mask=rgba.getchannel("A"))
@@ -71,6 +68,7 @@ def ocr(file: UploadFile = File(...)):
             }
         ],
     }
+    
     try:
         response = client.post("/chat/completions", json=payload)
         response.raise_for_status()
