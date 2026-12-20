@@ -1,0 +1,63 @@
+services:
+  llm:
+    build: ./llm
+    image: ocr-llm
+    shm_size: 1gb
+    mem_limit: 12g
+    memswap_limit: 12g
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 30m
+
+  api:
+    build: ./api
+    image: ocr-api
+    mem_limit: 1g
+    memswap_limit: 1g
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m
+    depends_on:
+      llm:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=8)"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+
+  ui:
+    build: ./ui
+    image: ocr-ui
+    mem_limit: 2g
+    memswap_limit: 2g
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m
+    ports:
+      - "8081:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  tests:
+    image: ocr-api
+    profiles: ["test"]
+    command: ["python", "/tests/run.py"]
+    volumes:
+      - ./tests:/tests
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  default:
+    name: vllm_lan
+
+volumes:
+  hf-cache:

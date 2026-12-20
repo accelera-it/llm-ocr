@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.DS_Store
+*.log
+# tests/run.py yozadigan natijalar
+tests/images/*.txt
